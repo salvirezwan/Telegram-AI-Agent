@@ -1,0 +1,154 @@
+{
+  "name": "Telegram Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": ["*"],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [-432, -128],
+      "id": "REDACTED",
+      "name": "Telegram Trigger",
+      "webhookId": "REDACTED_WEBHOOK",
+      "credentials": {
+        "telegramApi": {
+          "id": "REDACTED",
+          "name": "Telegram Account (public placeholder)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You are an email assistant. You have two tools: 'read_inbox' and 'draft_email'.\n- Use 'read_inbox' when the user asks to check their email.\n- Use 'draft_email' when the user asks to write or reply to an email.\n- You must get 'to_email', 'subject', and 'body' from the user's message before using 'draft_email'.\n- After successfully using a tool, tell the user what you did.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [-224, -128],
+      "id": "REDACTED",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [-320, 112],
+      "id": "REDACTED",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REDACTED",
+          "name": "Google Gemini API (placeholder)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $('AI Agent').item.json.output }}",
+        "additionalFields": { "appendAttribution": false }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [128, -128],
+      "id": "REDACTED",
+      "name": "Send a text message",
+      "webhookId": "REDACTED_WEBHOOK",
+      "credentials": {
+        "telegramApi": {
+          "id": "REDACTED",
+          "name": "Telegram Account (public placeholder)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "You are NOT just a chatbot. You are a FUNCTIONAL email assistant.\nYour ONLY purpose is to use your tools to check and manage real emails.\nCRITICAL RULES:\n1. If the user asks ANYTHING about emails, inbox, or latest messages, you MUST immediately use the 'read_inbox' tool.\n2. DO NOT reply with \"I'm ready\" or \"Understood\". JUST RUN THE TOOL.\n3. Once you get the tool data, summarize it concisely for Telegram.",
+        "workflowId": { "value": "REDACTED_WORKFLOW" },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [-16, 96],
+      "id": "REDACTED",
+      "name": "read_inbox"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}_v2"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [-144, 192],
+      "id": "REDACTED",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "description": "Use this tool to draft an email. You MUST get the following parameters from the user's most recent message:\n- \"to_email\": (string) The recipient's email address.\n- \"subject\": (string) The subject line.\n- \"body\": (string) The full text of the email.",
+        "workflowId": { "value": "REDACTED_WORKFLOW" },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [144, 112],
+      "id": "REDACTED",
+      "name": "draft_email"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [{ "node": "AI Agent", "type": "main", "index": 0 }]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [{ "node": "AI Agent", "type": "ai_languageModel", "index": 0 }]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [{ "node": "Send a text message", "type": "main", "index": 0 }]
+      ]
+    },
+    "read_inbox": {
+      "ai_tool": [
+        [{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [{ "node": "AI Agent", "type": "ai_memory", "index": 0 }]
+      ]
+    },
+    "draft_email": {
+      "ai_tool": [
+        [{ "node": "AI Agent", "type": "ai_tool", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "versionId": "REDACTED",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "REDACTED"
+  },
+  "id": "REDACTED",
+  "tags": []
+}

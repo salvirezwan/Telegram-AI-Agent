@@ -1,0 +1,60 @@
+{
+  "name": "Tool - Draft Email",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-144, -16],
+      "id": "REDACTED",
+      "name": "When clicking 'Execute workflow'"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $('Execute Workflow Trigger').item.json.subject }}",
+        "message": "={{ $('Execute Workflow Trigger').item.json.body }}",
+        "options": {
+          "sendTo": "={{ $('Execute Workflow Trigger').item.json.to_email }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [64, -16],
+      "id": "REDACTED",
+      "name": "Create a draft",
+      "webhookId": "REDACTED_WEBHOOK",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REDACTED",
+          "name": "Gmail Account (placeholder)"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "REDACTED",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "REDACTED"
+  },
+  "id": "REDACTED",
+  "tags": []
+}
